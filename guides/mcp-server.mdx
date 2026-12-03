@@ -150,7 +150,7 @@ The server exposes 23 tools, grouped by what they do.
 
 | Tool | Purpose |
 | --- | --- |
-| `run_model` | Submits an async inference request. Returns `requestId` immediately. Input field for files must be a URL — see the file tools below. Optional `metadata` (flat string map, max 16 keys) tags the request for later filtering. |
+| `run_model` | Runs inference. Queue models return a `requestId` for polling, and language models return their reply in the same call. For language models, reuse the optional `conversation_id` across turns to group requests in your dashboard. File inputs must be URLs. Optional `metadata` (flat string map, max 16 keys) tags the request for filtering. |
 | `get_request` | Returns current status, output (if completed), pricing, and error for a request. |
 | `wait_for_request` | Polls server-side until terminal state. Args: `timeoutSeconds` (default 120, max 600), `pollIntervalSeconds` (default 2). |
 

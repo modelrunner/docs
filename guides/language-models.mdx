@@ -72,6 +72,73 @@ curl https://queue.modelrunner.run/google/gemini-3.7-flash/chat/completions \
 
 Every model page has a **Connect** section with these quickstarts filled in for that model, plus the verified configs for LangChain, the Vercel AI SDK, LiteLLM, Aider and Claude Code.
 
+## Group requests into a conversation
+
+Generate an opaque ID when someone starts a conversation and reuse it for each
+turn, retry, and regenerated reply. Send it as
+`X-Modelrunner-Conversation-Id` on both OpenAI-compatible chat completions and
+Anthropic-compatible Messages. IDs accept 1–128 ASCII letters, digits,
+underscores, or hyphens. Keep sending the message history your model needs.
+Use a fresh ID for every new conversation and keep private data out of the ID.
+
+<CodeGroup>
+
+```javascript JavaScript (OpenAI SDK)
+import { randomUUID } from "node:crypto";
+
+// Save this ID alongside the application's conversation.
+const conversationId = randomUUID();
+const completion = await client.chat.completions.create(
+  { model: "google/gemini-3.7-flash", messages },
+  { headers: { "X-Modelrunner-Conversation-Id": conversationId } },
+);
+```
+
+```python Python (OpenAI SDK)
+from uuid import uuid4
+
+# Save this ID alongside the application's conversation.
+conversation_id = str(uuid4())
+completion = client.chat.completions.create(
+    model="google/gemini-3.7-flash",
+    messages=messages,
+    extra_headers={"X-Modelrunner-Conversation-Id": conversation_id},
+)
+```
+
+```python Python (Anthropic SDK)
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    base_url="https://queue.modelrunner.run/google/gemini-3.7-flash",
+    api_key=os.environ["MODELRUNNER_API_KEY"],
+)
+reply = client.messages.create(
+    model="google/gemini-3.7-flash",
+    messages=messages,
+    max_tokens=1024,
+    extra_headers={"X-Modelrunner-Conversation-Id": conversation_id},
+)
+```
+
+```bash cURL
+curl https://queue.modelrunner.run/google/gemini-3.7-flash/chat/completions \
+  -H "Authorization: Bearer $MODELRUNNER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-Modelrunner-Conversation-Id: $CONVERSATION_ID" \
+  -d '{"messages":[{"role":"user","content":"Explain API rate limits."}]}'
+```
+
+</CodeGroup>
+
+Open **Conversations** in [Requests](https://modelrunner.ai/settings/requests)
+to read the retained transcript and inspect individual attempts. The ID is scoped
+to your account and the same conversation can span models. Calls without an ID
+remain visible as individual requests. [Retention settings](/guides/data-retention)
+control which message payloads are available. Purged attempts show their request
+metadata with an unavailable payload.
+
 ## Model discovery and the platform base URL
 
 Tools with a custom-provider flow — GitHub Copilot's bring-your-own-model setup is the common case — probe `GET {base_url}/models` before the first call to discover model ids. Both base URLs answer it in the OpenAI list shape (with your API key; anonymous probes get a 401):
@@ -174,7 +241,7 @@ The official `anthropic` SDKs work the same way (`base_url` \+ `api_key`). `ANTH
 
 ## From an MCP client
 
-The [MCP server](/guides/mcp-server)'s `run_model` tool runs language models too: pass `input: { "messages": [ … ] }` and the reply comes back in the same call (status `COMPLETED`) rather than as a request to poll.
+The [MCP server](/guides/mcp-server)'s `run_model` tool runs language models too: pass `input: { "messages": [ … ] }` and the reply comes back in the same call (status `COMPLETED`). Pass `conversation_id` alongside `endpoint` and `input` on each LLM call to group the requests in your dashboard.
 
 ## Which model?
 
