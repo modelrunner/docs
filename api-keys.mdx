@@ -37,7 +37,7 @@ Use API keys to authenticate requests to ModelRunner. Follow these steps to crea
     ```javascript Node.js
     const res = await fetch(
       `https://queue.modelrunner.run/${owner}/${model}/requests/${requestId}/status`,
-      { headers: { Authorization: `Key ${process.env.MODELRUNNER_API_KEY}` } }
+      { headers: { Authorization: `Key ${process.env.MODELRUNNER_KEY}` } }
     );
     const data = await res.json();
     ```

@@ -34,7 +34,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="https://queue.modelrunner.run/google/gemini-3.7-flash",
-    api_key=os.environ["MODELRUNNER_API_KEY"],
+    api_key=os.environ["MODELRUNNER_KEY"],
 )
 
 completion = client.chat.completions.create(
@@ -49,7 +49,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "https://queue.modelrunner.run/google/gemini-3.7-flash",
-  apiKey: process.env.MODELRUNNER_API_KEY,
+  apiKey: process.env.MODELRUNNER_KEY,
 });
 
 const completion = await client.chat.completions.create({
@@ -61,7 +61,7 @@ const reply = completion.choices[0].message.content;
 
 ```bash cURL
 curl https://queue.modelrunner.run/google/gemini-3.7-flash/chat/completions \
-  -H "Authorization: Bearer $MODELRUNNER_API_KEY" \
+  -H "Authorization: Bearer $MODELRUNNER_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "messages": [{ "role": "user", "content": "Explain what an API rate limit is in two sentences." }]
@@ -112,7 +112,7 @@ from anthropic import Anthropic
 
 client = Anthropic(
     base_url="https://queue.modelrunner.run/google/gemini-3.7-flash",
-    api_key=os.environ["MODELRUNNER_API_KEY"],
+    api_key=os.environ["MODELRUNNER_KEY"],
 )
 reply = client.messages.create(
     model="google/gemini-3.7-flash",
@@ -124,7 +124,7 @@ reply = client.messages.create(
 
 ```bash cURL
 curl https://queue.modelrunner.run/google/gemini-3.7-flash/chat/completions \
-  -H "Authorization: Bearer $MODELRUNNER_API_KEY" \
+  -H "Authorization: Bearer $MODELRUNNER_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Modelrunner-Conversation-Id: $CONVERSATION_ID" \
   -d '{"messages":[{"role":"user","content":"Explain API rate limits."}]}'
